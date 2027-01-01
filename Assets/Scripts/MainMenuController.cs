@@ -3,78 +3,51 @@ using UnityEngine.SceneManagement;
 
 public class MainMenuController : MonoBehaviour
 {
-    [Header("Optional Panels (Assign later)")]
-    public GameObject customizePanel;
-    public GameObject settingsPanel;
+    [Header("Scene Names")]
+    [SerializeField] private string lobbySceneName = "LobbyScene";
 
-    [Header("Optional Scene Names")]
-    public string gameSceneName = "GameScene";
+    [Header("Optional Panels")]
+    [SerializeField] private GameObject creditsPanel;
+
+    private void Start()
+    {
+        if (creditsPanel != null)
+        {
+            creditsPanel.SetActive(false);
+        }
+    }
 
     public void OnPlayClicked()
     {
-        Debug.Log("[MainMenu] Play clicked -> Defaulting to Single Player setup.");
-        PlayerPrefs.SetString("GameMode", "SinglePlayer");
-        PlayerPrefs.Save();
-        LoadGameSceneIfExists();
+        SceneManager.LoadScene(lobbySceneName);
     }
 
-    public void OnSinglePlayerClicked()
+    public void OpenLobby()
     {
-        Debug.Log("[MainMenu] Single Player selected.");
-        PlayerPrefs.SetString("GameMode", "SinglePlayer");
-        PlayerPrefs.Save();
-        LoadGameSceneIfExists();
+        SceneManager.LoadScene(lobbySceneName);
     }
 
-    public void OnTwoPlayerClicked()
+    public void LoadSceneByName(string sceneName)
     {
-        Debug.Log("[MainMenu] Two Player selected.");
-        PlayerPrefs.SetString("GameMode", "TwoPlayer");
-        PlayerPrefs.Save();
-        LoadGameSceneIfExists();
-    }
-
-    public void OnCustomizeClicked()
-    {
-        Debug.Log("[MainMenu] Customize clicked.");
-        if (customizePanel != null)
+        if (!string.IsNullOrWhiteSpace(sceneName))
         {
-            customizePanel.SetActive(true);
-            if (settingsPanel != null) settingsPanel.SetActive(false);
+            SceneManager.LoadScene(sceneName);
         }
     }
 
-    public void OnSettingsClicked()
+    public void ToggleCredits(bool isOpen)
     {
-        Debug.Log("[MainMenu] Settings clicked.");
-        if (settingsPanel != null)
+        if (creditsPanel != null)
         {
-            settingsPanel.SetActive(true);
-            if (customizePanel != null) customizePanel.SetActive(false);
+            creditsPanel.SetActive(isOpen);
         }
     }
 
-    public void ClosePanels()
+    public void OnExitClicked()
     {
-        if (customizePanel != null) customizePanel.SetActive(false);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
-    }
-
-    public void OnQuitClicked()
-    {
-        Debug.Log("[MainMenu] Quit clicked.");
         Application.Quit();
-    }
-
-    private void LoadGameSceneIfExists()
-    {
-        if (Application.CanStreamedLevelBeLoaded(gameSceneName))
-        {
-            SceneManager.LoadScene(gameSceneName);
-        }
-        else
-        {
-            Debug.LogWarning($"[MainMenu] Scene '{gameSceneName}' is not in Build Settings yet. Staying in MainMenuScene.");
-        }
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }
